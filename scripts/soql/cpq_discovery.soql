@@ -1,0 +1,67 @@
+// CPQ and Billing Discovery Queries for Retail Co and June Health
+
+// 1. Find all accounts related to June Health and Retail Co
+SELECT Id, Name, Type, BillingCity, BillingState, BillingCountry, 
+       ParentId, Parent.Name, RecordType.Name, RecordType.DeveloperName
+FROM Account 
+WHERE Name LIKE '%June Health%' OR Name LIKE '%Retail Co%' OR Parent.Name LIKE '%Retail Co%'
+
+// 2. Find Finance Periods 
+SELECT Id, Name, blng__StartDate__c, blng__EndDate__c, blng__Status__c, 
+       blng__FinanceBook__c, blng__FinanceBook__r.Name
+FROM blng__FinancePeriod__c 
+ORDER BY blng__StartDate__c DESC LIMIT 10
+
+// 3. Find GL Accounts
+SELECT Id, Name, blng__GLAccountNumber__c, blng__Type__c, blng__SubType__c, 
+       blng__Active__c, blng__LegalEntity__c, blng__LegalEntity__r.Name
+FROM blng__GLAccount__c 
+WHERE blng__Active__c = true 
+ORDER BY blng__GLAccountNumber__c
+
+// 4. Find Legal Entities
+SELECT Id, Name, blng__Active__c, blng__Company__c, blng__Company__r.Name,
+       blng__DefaultGLAccount__c, blng__DefaultGLAccount__r.Name
+FROM blng__LegalEntity__c 
+WHERE blng__Active__c = true
+
+// 5. Find Finance Books
+SELECT Id, Name, blng__Active__c, blng__LegalEntity__c, blng__LegalEntity__r.Name,
+       blng__Period__c
+FROM blng__FinanceBook__c 
+WHERE blng__Active__c = true
+
+// 6. Find Revenue Transactions for June Health
+SELECT Id, Name, blng__Account__c, blng__Account__r.Name, blng__RevenueTransactionAmount__c,
+       blng__LegalEntity__c, blng__LegalEntity__r.Name, blng__FinanceBook__c, blng__FinanceBook__r.Name,
+       blng__RevenueRecognitionDate__c, blng__Type__c, CreatedDate
+FROM blng__RevenueTransaction__c 
+WHERE blng__Account__r.Name = 'June Health' 
+ORDER BY CreatedDate DESC
+
+// 7. Find Invoices for June Health
+SELECT Id, Name, blng__Account__c, blng__Account__r.Name, blng__InvoiceStatus__c, 
+       blng__TotalAmount__c, blng__InvoiceDate__c, blng__DueDate__c,
+       blng__Order__c, blng__Order__r.OrderNumber
+FROM blng__Invoice__c 
+WHERE blng__Account__r.Name = 'June Health' 
+ORDER BY CreatedDate DESC
+
+// 8. Find Billing Treatments
+SELECT Id, Name, blng__Active__c, blng__BillingGLRule__c, blng__BillingGLRule__r.Name,
+       blng__PaymentGLRule__c, blng__PaymentGLRule__r.Name
+FROM blng__BillingTreatment__c 
+WHERE blng__Active__c = true
+
+// 9. Find Revenue Recognition Treatments  
+SELECT Id, Name, blng__Active__c, blng__RevenueRecognitionRule__c, blng__RevenueRecognitionRule__r.Name,
+       blng__GL_Treatment__c, blng__GL_Treatment__r.Name
+FROM blng__RevenueRecognitionTreatment__c 
+WHERE blng__Active__c = true
+
+// 10. Find GL Rules
+SELECT Id, Name, blng__Active__c, blng__Type__c, blng__Object__c,
+       blng__CreditGLAccount__c, blng__CreditGLAccount__r.Name,
+       blng__DebitGLAccount__c, blng__DebitGLAccount__r.Name
+FROM blng__GLRule__c 
+WHERE blng__Active__c = true
